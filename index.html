@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LASEBIN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #010409;
+            --bg-nav: #0d1117;
+            --bg-card: #161b22;
+            --primary: #58a6ff;
+            --accent: #7ee787;
+            --danger: #ff7b72;
+            --warning: #d29922;
+            --text-main: #c9d1d9;
+            --text-dim: #8b949e;
+            --border: #30363d;
+        }
+
+        * { box-sizing: border-box; transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1); -webkit-tap-highlight-color: transparent; }
+        html, body { 
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow-x: hidden; background-color: var(--bg-body);
+            color: var(--text-main); font-family: 'Inter', sans-serif;
+        }
+
+        #forbidden {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 10000; flex-direction: column; 
+            justify-content: center; align-items: center; font-family: 'Fira Code', monospace;
+            border: 5px solid var(--danger);
+        }
+
+        header {
+            background: var(--bg-nav); border-bottom: 2px solid var(--primary);
+            padding: 12px 0; position: sticky; top: 0; z-index: 1000;
+        }
+        .nav-container {
+            width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .brand { font-family: 'Fira Code', monospace; font-weight: 800; color: var(--primary); }
+        nav { display: flex; gap: 8px; }
+        nav button {
+            background: transparent; border: 1px solid transparent; color: var(--text-dim);
+            padding: 10px 16px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+        }
+        nav button.active { color: var(--primary); background: rgba(88, 166, 255, 0.1); border-color: var(--primary); }
+
+        .main-content { width: 100%; max-width: 900px; margin: 0 auto; padding: 20px; }
+
+        .disclaimer-box {
+            background: rgba(210, 153, 34, 0.05); border-left: 4px solid var(--warning);
+            padding: 15px; border-radius: 4px; color: var(--warning); font-size: 0.8rem;
+            margin-bottom: 25px;
+        }
+
+        .page { display: none; animation: fadeIn 0.4s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 12px; padding: 25px; margin-bottom: 25px;
+        }
+        h2 { margin-top: 0; font-size: 1.2rem; color: var(--primary); font-family: 'Fira Code', monospace; }
+
+        label { display: block; margin-bottom: 8px; font-size: 0.8rem; color: var(--text-dim); }
+        input, textarea {
+            width: 100%; background: var(--bg-body); border: 1px solid var(--border);
+            border-radius: 8px; padding: 14px; color: #fff; margin-bottom: 20px; outline: none;
+        }
+
+        .btn {
+            background: var(--primary); color: #000; border: none;
+            padding: 14px; border-radius: 8px; font-weight: 700; cursor: pointer;
+            width: 100%; font-family: 'Fira Code', monospace;
+        }
+        .btn-danger { background: #da3633; color: white; }
+
+        .post { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; border-left: 4px solid var(--primary); }
+        .post-header { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 15px; }
+        .nick { color: var(--accent); font-weight: 700; }
+
+        .table-container { width: 100%; overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 600px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: #1b2129; color: var(--primary); }
+
+        @media (max-width: 600px) {
+            .nav-container { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div id="forbidden">
+        <h1 style="color: var(--danger);">SECURITY VIOLATION (403)</h1>
+        <p>Erişiminiz sistem güvenlik protokolleri tarafından kısıtlanmıştır.</p>
+        <code id="myIpDisplay"></code>
+    </div>
+
+    <header>
+        <div class="nav-container">
+            <div class="brand">LASEBIN</div>
+            <nav>
+                <button onclick="switchPage('archive', this)" class="active">DATABASE</button>
+                <button onclick="switchPage('new', this)">NEW_ENTRY</button>
+                <button onclick="switchPage('admin', this)">ADMIN</button>
+            </nav>
+        </div>
+    </header>
+
+    <div class="main-content">
+        <div class="disclaimer-box">
+            <strong>BEYAN:</strong> Paylaşılan verilerden Sistem Yönetimi sorumlu değildir. Tüm yasal sorumluluk veri girişini gerçekleştiren kullanıcıya aittir. IP adresleri güvenlik amacıyla denetlenmektedir.
+        </div>
+
+        <section id="archive" class="page active">
+            <div id="postContainer"></div>
+        </section>
+
+        <section id="new" class="page">
+            <div class="card">
+                <h2>Veri Girişi</h2>
+                <label>IDENTIFIER (ZORUNLU)</label>
+                <input type="text" id="pNick" placeholder="Kimlik tanımlayıcı..." maxlength="20">
+                <label>BAŞLIK</label>
+                <input type="text" id="pTitle" placeholder="Konu..." maxlength="50">
+                <label>METİN</label>
+                <textarea id="pContent" rows="8" placeholder="Veri içeriği..."></textarea>
+                <button class="btn" onclick="handlePost()">SİSTEME GÖNDER</button>
+            </div>
+        </section>
+
+        <section id="admin" class="page">
+            <div id="loginSection" class="card" style="max-width: 400px; margin: 40px auto;">
+                <h2 style="text-align: center;">Root Access</h2>
+                <input type="password" id="adminPass" placeholder="Auth Token">
+                <button class="btn" onclick="attemptLogin()">GİRİŞ YAP</button>
+            </div>
+
+            <div id="dashboardSection" style="display: none;">
+                <div class="card">
+                    <h2>Ziyaretçi Log Kayıtları</h2>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr><th>LOG IP</th><th>EYLEM</th><th>ZAMAN DAMGASI</th></tr>
+                            </thead>
+                            <tbody id="logTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Veri Denetimi</h2>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr><th>UID</th><th>SOURCE IP</th><th>SUBJECT</th><th>İŞLEM</th></tr>
+                            </thead>
+                            <tbody id="auditTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-danger" onclick="wipeDB()">DATABANK SIFIRLA</button>
+                    <button class="btn" style="background: #30363d;" onclick="logout()">ÇIKTI AL / KAPAT</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+<script>
+    const ROOT_KEY = "a7e34893dc89223c1f02533a5232ce89ad3ac85a13595f73d0ac05527ae36158"; 
+    let currentIP = "Checking...";
+    let floodCounter = 0;
+
+    async function init() {
+        try {
+            const res = await fetch('https://api.ipify.org?format=json');
+            const data = await res.json();
+            currentIP = data.ip;
+            checkBlacklist();
+            logActivity("Sistem Erişimi Sağlandı"); 
+        } catch (e) { currentIP = "127.0.0.1"; }
+    }
+
+    function logActivity(act) {
+        let logs = JSON.parse(localStorage.getItem('sys_logs_v10') || "[]");
+        logs.unshift({ ip: currentIP, act: act, time: new Date().toLocaleString('tr-TR') });
+        localStorage.setItem('sys_logs_v10', JSON.stringify(logs.slice(0, 100)));
+    }
+
+    function checkBlacklist() {
+        const bl = JSON.parse(localStorage.getItem('sys_bl_v10') || "[]");
+        if(bl.includes(currentIP)) {
+            document.getElementById('forbidden').style.display = 'flex';
+            document.getElementById('myIpDisplay').innerText = currentIP;
+            document.body.innerHTML = document.getElementById('forbidden').outerHTML;
+        }
+    }
+
+    function switchPage(pId, btn) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pId).classList.add('active');
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if(pId === 'archive') renderPosts();
+        if(pId === 'admin') { renderAudit(); renderLogs(); }
+    }
+
+    function handlePost() {
+        floodCounter++;
+        if(floodCounter > 5) {
+            let bl = JSON.parse(localStorage.getItem('sys_bl_v10') || "[]");
+            bl.push(currentIP);
+            localStorage.setItem('sys_bl_v10', JSON.stringify(bl));
+            location.reload(); return;
+        }
+        const nick = document.getElementById('pNick').value;
+        const title = document.getElementById('pTitle').value;
+        const content = document.getElementById('pContent').value;
+        if(!nick || !title || !content) return alert("HATA: Zorunlu alanlar eksik.");
+
+        let db = JSON.parse(localStorage.getItem('sys_db_v10') || "[]");
+        db.unshift({ nick: nick, title: title, content: content, ip: currentIP, date: new Date().toLocaleString() });
+        localStorage.setItem('sys_db_v10', JSON.stringify(db));
+        
+        logActivity("Veri Girişi: " + title);
+        switchPage('archive', document.querySelector('nav button:first-child'));
+    }
+
+    function renderPosts() {
+        const db = JSON.parse(localStorage.getItem('sys_db_v10') || "[]");
+        document.getElementById('postContainer').innerHTML = db.map(p => `
+            <div class="post">
+                <div class="post-header"><span class="nick">ID: ${p.nick}</span><span class="time">${p.date}</span></div>
+                <div style="font-weight:700; color:var(--primary); margin-bottom:10px;">${p.title}</div>
+                <div style="white-space:pre-wrap;">${p.content}</div>
+            </div>
+        `).join('') || "<p>Veri tabanı boş.</p>";
+    }
+
+    async function attemptLogin() {
+        const pass = document.getElementById('adminPass').value;
+        const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass));
+        const hex = Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+        
+        if(hex === ROOT_KEY) {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('dashboardSection').style.display = 'block';
+            renderAudit(); renderLogs();
+        } else {
+            // HATALI GİRİŞTE ANINDA IP BLOCK
+            let bl = JSON.parse(localStorage.getItem('sys_bl_v10') || "[]");
+            if(!bl.includes(currentIP)) {
+                bl.push(currentIP);
+                localStorage.setItem('sys_bl_v10', JSON.stringify(bl));
+            }
+            alert("YETKİSİZ ERİŞİM! IP Adresiniz Sisteme Yasaklandı.");
+            location.reload(); 
+        }
+    }
+
+    function renderAudit() {
+        const db = JSON.parse(localStorage.getItem('sys_db_v10') || "[]");
+        document.getElementById('auditTableBody').innerHTML = db.map((p, i) => `
+            <tr><td>${p.nick}</td><td>${p.ip}</td><td>${p.title}</td><td><button onclick="delEntry(${i})" style="color:var(--danger); background:none; border:none; cursor:pointer;">SİL</button></td></tr>
+        `).join('');
+    }
+
+    function delEntry(i) {
+        let db = JSON.parse(localStorage.getItem('sys_db_v10') || "[]");
+        db.splice(i, 1);
+        localStorage.setItem('sys_db_v10', JSON.stringify(db));
+        renderAudit();
+    }
+
+    function renderLogs() {
+        const logs = JSON.parse(localStorage.getItem('sys_logs_v10') || "[]");
+        document.getElementById('logTableBody').innerHTML = logs.map(l => `<tr><td>${l.ip}</td><td>${l.act}</td><td>${l.time}</td></tr>`).join('');
+    }
+
+    function wipeDB() { if(confirm("Tüm veri kayıtlarını temizlemek istediğinizden emin misiniz?")) { localStorage.removeItem('sys_db_v10'); renderAudit(); renderPosts(); } }
+    function logout() { document.getElementById('loginSection').style.display = 'block'; document.getElementById('dashboardSection').style.display = 'none'; }
+    
+    window.onload = () => { init(); renderPosts(); };
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
